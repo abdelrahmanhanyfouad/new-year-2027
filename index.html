@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happy New Year 2027</title>
+
+  <!-- Google Fonts: Playfair Display (English Serif), Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Base Reset & Theme Variables */
+    :root {
+      --bg-midnight: #0c0711;
+      --bg-burgundy: #2d0d1b;
+      --env-body: #f3e5d8;
+      --env-body-dark: #e6d3c2;
+      --env-flap-top: #eaddcf;
+      --env-inner: #cbb29e;
+      --gold-light: #f6e2b3;
+      --gold-mid: #d4af37;
+      --gold-dark: #99761c;
+      --wax-red: #8c1d30;
+      --wax-dark: #5c0f1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #3a1223 0%, var(--bg-burgundy) 40%, var(--bg-midnight) 100%);
+      font-family: 'Inter', sans-serif;
+      color: #f8f1e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Twinkling Stars Canvas */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Subtle Ambient Glow behind Envelope */
+    .ambient-glow {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(140, 29, 48, 0.08) 50%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.8s ease, opacity 0.8s ease;
+    }
+
+    /* 3D Envelope Scene */
+    .scene {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .scene.opened {
+      opacity: 0;
+      transform: scale(0.92) translateY(30px);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(88vw, 340px);
+      height: calc(min(88vw, 340px) * 0.68);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      animation: floatEnvelope 4.5s ease-in-out infinite;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px) scale(1.015);
+    }
+
+    .envelope-wrapper.animating {
+      animation: none;
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Envelope Shadow */
+    .envelope-shadow {
+      position: absolute;
+      bottom: -24px;
+      left: 8%;
+      width: 84%;
+      height: 18px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+      border-radius: 50%;
+      z-index: -1;
+      animation: shadowPulse 4.5s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(0.9); opacity: 0.45; }
+    }
+
+    /* Envelope Back Plate */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, var(--env-inner), #b59a84);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.25);
+      overflow: hidden;
+    }
+
+    /* Peeking Letter Card inside the Envelope */
+    .letter-peek {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      background: #fffdf9;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22px;
+      z-index: 2;
+      transform: translateY(0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .envelope-wrapper.open .letter-peek {
+      transform: translateY(-62%);
+    }
+
+    /* Envelope Front Pocket Flaps (Left, Right, Bottom) */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #efe0d1 0%, #e1cbb7 100%);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+      filter: drop-shadow(1px 0 2px rgba(0,0,0,0.06));
+    }
+
+    .flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #efe0d1 0%, #dec7b2 100%);
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+      filter: drop-shadow(-1px 0 2px rgba(0,0,0,0.06));
+    }
+
+    .flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #e7d4c3 0%, #f5e9dd 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      filter: drop-shadow(0 -2px 4px rgba(0,0,0,0.08));
+    }
+
+    /* Top Hinged Flap */
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.01s linear 0.3s;
+      z-index: 4;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16));
+      transform-style: preserve-3d;
+    }
+
+    .flap-top-face {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f5e8dc 0%, #e5d0bd 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .flap-top::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #d7bfa9 0%, #c6ab94 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: rotateY(180deg);
+      backface-visibility: hidden;
+    }
+
+    .envelope-wrapper.open .flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Golden / Wax Heart Seal */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #b82942 0%, var(--wax-red) 55%, var(--wax-dark) 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.38),
+        inset 0 2px 4px rgba(255, 210, 210, 0.35),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+        0 0 0 2.5px rgba(212, 175, 55, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(246, 226, 179, 0.55);
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    /* Subtle Tap Prompt */
+    .tap-prompt {
+      margin-top: 38px;
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.88;
+      animation: promptPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes promptPulse {
+      0%, 100% { opacity: 0.45; transform: translateY(0); }
+      50% { opacity: 0.95; transform: translateY(-2px); }
+    }
+
+    /* Expanded Scrollable Letter Modal */
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(10, 5, 14, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .letter-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      background: #fdf9f3;
+      color: #2f2321;
+      border-radius: 18px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(212, 175, 55, 0.4);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: translateY(50px) scale(0.92);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    .letter-modal.visible .letter-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Custom Scrollbar for Letter Card */
+    .letter-card::-webkit-scrollbar {
+      width: 6px;
+    }
+    .letter-card::-webkit-scrollbar-track {
+      background: #f5ede2;
+      border-radius: 10px;
+    }
+    .letter-card::-webkit-scrollbar-thumb {
+      background: #d2bfa7;
+      border-radius: 10px;
+    }
+
+    /* Decorative Gold Inner Border */
+    .letter-inner {
+      position: relative;
+      padding: 36px 24px 32px;
+    }
+
+    @media (min-width: 640px) {
+      .letter-inner {
+        padding: 44px 40px 38px;
+      }
+    }
+
+    .divider-line {
+      height: 1px;
+      width: 80px;
+      margin: 18px auto;
+      background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+    }
+
+    /* Polaroid Photo Gallery */
+    .polaroid {
+      background: #ffffff;
+      padding: 10px 10px 26px 10px;
+      border-radius: 4px;
+      box-shadow: 0 10px 24px rgba(45, 13, 27, 0.14), 0 2px 6px rgba(0,0,0,0.06);
+      border: 1px solid #efe7dc;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03) !important;
+      box-shadow: 0 16px 32px rgba(45, 13, 27, 0.2);
+      z-index: 5;
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 2px;
+      background: #efe6dc;
+      display: block;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #5d4a46;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+    }
+
+    .polaroid-1 { transform: rotate(-2.5deg); }
+    .polaroid-2 { transform: rotate(2deg); }
+    .polaroid-3 { transform: rotate(-1.5deg); }
+  </style>
+</head>
+<body>
+
+  <!-- Background Twinkling Stars -->
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- Confetti Burst Layer -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Subtle Ambient Warm Glow -->
+  <div class="ambient-glow" id="ambient-glow"></div>
+
+  <!-- ================= ENVELOPE STAGE ================= -->
+  <main class="scene" id="envelope-scene">
+    <div
+      class="envelope-wrapper"
+      id="envelope"
+      role="button"
+      tabindex="0"
+      aria-label="Tap to open your New Year 2027 letter"
+    >
+      <div class="envelope-shadow"></div>
+
+      <!-- Back of envelope -->
+      <div class="envelope-back"></div>
+
+      <!-- Peeking Letter inside -->
+      <div class="letter-peek">
+        <span class="text-[10px] tracking-[0.25em] uppercase text-[#a3833e] font-medium">For You</span>
+        <p class="font-serif-display text-lg text-[#3a2528] mt-1">2027</p>
+        <div class="w-10 h-[1px] bg-[#d4af37]/60 mt-2"></div>
+      </div>
+
+      <!-- Front Pocket (left, right, bottom flaps) -->
+      <div class="envelope-pocket">
+        <div class="flap-left"></div>
+        <div class="flap-right"></div>
+        <div class="flap-bottom"></div>
+      </div>
+
+      <!-- Top Hinged Flap -->
+      <div class="flap-top">
+        <div class="flap-top-face"></div>
+      </div>
+
+      <!-- Golden/Wax Heart Seal -->
+      <div class="wax-seal" aria-hidden="true">
+        <svg class="w-6 h-6 text-[#f6e2b3] drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
+
+    <p class="tap-prompt">Tap to open</p>
+  </main>
+
+  <!-- ================= EXPANDED LETTER MODAL ================= -->
+  <div class="letter-modal" id="letter-modal" aria-hidden="true">
+    <article class="letter-card" id="letter-card">
+
+      <!-- Close / Fold Back Button -->
+      <button
+        id="close-btn"
+        type="button"
+        aria-label="Fold letter back into envelope"
+        class="sticky top-3 float-right mr-3 z-20 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#fdf9f3]/95 border border-[#d4af37]/50 text-[#5c2c35] text-xs font-medium shadow-sm hover:bg-[#f6ede0] active:scale-95 transition"
+      >
+        <span>Fold</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="letter-inner clear-both">
+
+        <!-- Header Section -->
+        <header class="text-center">
+          <p class="text-[11px] uppercase tracking-[0.28em] text-[#a37d2c] font-semibold">
+            A Note For My Favorite Person
+          </p>
+          <!-- ========================================================== -->
+          <!-- EDIT HERE: Change the main title if you want               -->
+          <!-- ========================================================== -->
+          <h1 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#3a1223] mt-2 leading-tight">
+            Happy New Year, 2027
+          </h1>
+          <div class="divider-line"></div>
+        </header>
+
+        <!-- ============================================================ -->
+        <!-- EDIT HERE: Replace the message text below with your own!     -->
+        <!-- ============================================================ -->
+        <section class="mt-6 space-y-4 text-[15.5px] sm:text-base leading-relaxed text-[#433330]">
+
+          <p class="text-center italic font-serif-display text-[#6b2d3b] text-lg">
+            My Dearest,
+          </p>
+
+          <p>
+            Stepping into 2027 feels a whole lot better knowing you are by my side. Looking back at this past year, my favorite moments are always the simplest ones with you.
+          </p>
+
+          <p>
+            I love how you squint your eyes and your teeth show whenever you really laugh it is my favorite sight in the world. Making you laugh makes me happier than you realize.
+          </p>
+
+          <p>
+            Even on the days we miscommunicate or any tough moments, none of that ever makes me love you any less. If anything, What we have means too much to me for a bad moment to ever take away from it. I can not wait to see what 2027 brings for us, and to keep giving you reasons to smile like that every single day.
+          </p>
+        </section>
+
+        <!-- Polaroid Photo Gallery -->
+        <section class="mt-9">
+          <div class="text-center mb-6">
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#a37d2c] font-semibold">
+              Our Little Moments
+            </span>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- EDIT HERE: Put photo1.jpg, photo2.jpg, and photo3.jpg in   -->
+          <!-- the same folder as this index.html file (or update the     -->
+          <!-- filenames below) and customize the captions!               -->
+          <!-- ========================================================== -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 items-center px-4 sm:px-0">
+
+            <!-- Photo Slot 1 -->
+            <figure class="polaroid polaroid-1">
+              <img
+                src="1.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x500/e8d5c4/5c2c35?text=Photo+1';"
+                alt="Memory 1"
+                class="polaroid-img"
+              >
+              <figcaption class="polaroid-caption">Favorite laugh</figcaption>
+            </figure>
+
+            <!-- Photo Slot 2 -->
+            <figure class="polaroid polaroid-2">
+              <img
+                src="2.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x500/d9c3b0/5c2c35?text=Photo+2';"
+                alt="Memory 2"
+                class="polaroid-img"
+              >
+              <figcaption class="polaroid-caption">Best day together</figcaption>
+            </figure>
+
+            <!-- Photo Slot 3 -->
+            <figure class="polaroid polaroid-3">
+              <img
+                src="3.jpeg"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x500/f0e2d3/5c2c35?text=Photo+3';"
+                alt="Memory 3"
+                class="polaroid-img"
+              >
+              <figcaption class="polaroid-caption">Here’s to 2027</figcaption>
+            </figure>
+
+          </div>
+        </section>
+
+        <!-- Sign-off -->
+        <footer class="mt-10 text-center">
+          <div class="divider-line"></div>
+          <p class="text-sm text-[#7a615c]">With all my love,</p>
+          <!-- ========================================================== -->
+          <!-- EDIT HERE: Put your name or nickname below                 -->
+          <!-- ========================================================== -->
+          <p class="font-serif-display text-2xl text-[#3a1223] mt-1">
+            Zonzety
+          </p>
+        </footer>
+
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      // ----------------- Twinkling Stars Background -----------------
+      const starsCanvas = document.getElementById('stars-canvas');
+      const sCtx = starsCanvas.getContext('2d');
+      let stars = [];
+
+      function resizeStars() {
+        starsCanvas.width = window.innerWidth;
+        starsCanvas.height = window.innerHeight;
+        const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 9000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * starsCanvas.width,
+          y: Math.random() * starsCanvas.height,
+          r: Math.random() * 1.5 + 0.4,
+          alpha: Math.random(),
+          speed: Math.random() * 0.015 + 0.004,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function drawStars(time) {
+        sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+        for (const star of stars) {
+          const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(time * star.speed * 0.06 + star.phase));
+          sCtx.beginPath();
+          sCtx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(246, 226, 179, ${twinkle * 0.8})`;
+          sCtx.fill();
+        }
+        requestAnimationFrame(drawStars);
+      }
+
+      // ----------------- Confetti / Sparkle Burst -----------------
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let particles = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti() {
+        const colors = ['#f6e2b3', '#d4af37', '#e5989b', '#fffdf9', '#b82942'];
+        const originX = window.innerWidth / 2;
+        const originY = window.innerHeight / 2;
+
+        for (let i = 0; i < 65; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6.5 + 2.5;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: Math.random() * 5.5 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 10
+          });
+        }
+
+        if (!confettiAnimId) {
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14; // gentle gravity
+          p.vx *= 0.99;
+          p.rotation += p.vRot;
+          p.alpha -= 0.012;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rotation * Math.PI) / 180);
+          cCtx.globalAlpha = p.alpha;
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cCtx.restore();
+        }
+
+        if (particles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // ----------------- Envelope Interaction -----------------
+      const envelope = document.getElementById('envelope');
+      const scene = document.getElementById('envelope-scene');
+      const modal = document.getElementById('letter-modal');
+      const closeBtn = document.getElementById('close-btn');
+      const letterCard = document.getElementById('letter-card');
+      const ambientGlow = document.getElementById('ambient-glow');
+
+      let isAnimating = false;
+
+      function openEnvelope() {
+        if (isAnimating || modal.classList.contains('visible')) return;
+        isAnimating = true;
+
+        envelope.classList.add('animating', 'open');
+        ambientGlow.style.transform = 'scale(1.35)';
+        ambientGlow.style.opacity = '0.9';
+
+        // Trigger sparkle confetti burst shortly after flap lifts
+        setTimeout(() => {
+          launchConfetti();
+        }, 280);
+
+        // Reveal full scrollable letter modal
+        setTimeout(() => {
+          scene.classList.add('opened');
+          modal.classList.add('visible');
+          modal.setAttribute('aria-hidden', 'false');
+          letterCard.scrollTop = 0;
+          isAnimating = false;
+        }, 900);
+      }
+
+      function closeEnvelope() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        modal.classList.remove('visible');
+        modal.setAttribute('aria-hidden', 'true');
+        scene.classList.remove('opened');
+        ambientGlow.style.transform = 'scale(1)';
+        ambientGlow.style.opacity = '1';
+
+        setTimeout(() => {
+          envelope.classList.remove('open');
+        }, 220);
+
+        setTimeout(() => {
+          envelope.classList.remove('animating');
+          isAnimating = false;
+        }, 900);
+      }
+
+      envelope.addEventListener('click', openEnvelope);
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      closeBtn.addEventListener('click', closeEnvelope);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeEnvelope();
+      });
+
+      // Initialize canvases on load and resize
+      window.addEventListener('resize', () => {
+        resizeStars();
+        resizeConfetti();
+      });
+
+      window.onload = function () {
+        resizeStars();
+        resizeConfetti();
+        requestAnimationFrame(drawStars);
+      };
+    })();
+  </script>
+</body>
+</html>
